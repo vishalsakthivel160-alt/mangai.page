@@ -1,4 +1,5 @@
 import React from "react";
+import { decodeLabel, formatHashRoute } from "../pageRouter.js";
 
 function ChevronIcon() {
   return (
@@ -22,15 +23,25 @@ export default function MobileHeader({
   navItems,
   drawerOpen,
   setDrawerOpen,
-  activeSection,
-  activeSub,
+  route,
   openGroups,
-  onToggleGroup
+  onToggleGroup,
+  onNavigate
 }) {
+  function go(e, section, sub = null) {
+    e.preventDefault();
+    setDrawerOpen(false);
+    onNavigate(section, sub);
+  }
+
   return (
     <>
       <header className="mobile-header" aria-label="Mobile Navigation">
-        <a href="#about" className="mobile-brand">
+        <a
+          href={formatHashRoute("about", null)}
+          className="mobile-brand"
+          onClick={(e) => go(e, "about", null)}
+        >
           <span className="mobile-monogram" aria-hidden="true">
             {profile.monogram}
           </span>
@@ -90,17 +101,17 @@ export default function MobileHeader({
               return (
                 <a
                   key={item.id}
-                  href={`#${item.id}`}
-                  className={activeSection === item.id ? "active" : ""}
-                  onClick={() => setDrawerOpen(false)}
+                  href={formatHashRoute(item.id, null)}
+                  className={route.section === item.id ? "active" : ""}
+                  onClick={(e) => go(e, item.id, null)}
                 >
-                  {item.index}. {item.label}
+                  {item.index}. {decodeLabel(item.label)}
                 </a>
               );
             }
 
             const isOpen = Boolean(openGroups[item.key]);
-            const isActive = activeSection === item.id;
+            const isActive = route.section === item.id;
             return (
               <div key={item.key} className={`nav-group${isOpen ? " open" : ""}`}>
                 <button
@@ -108,23 +119,30 @@ export default function MobileHeader({
                   className={`nav-group-toggle${isActive ? " active" : ""}`}
                   aria-expanded={isOpen ? "true" : "false"}
                   aria-controls={`drawer-${item.key}-sub`}
-                  onClick={() => onToggleGroup(item.key, item.id)}
+                  onClick={() => onToggleGroup(item.key)}
                 >
                   <span className="nav-label">
-                    {item.index}. {item.label}
+                    {item.index}. {decodeLabel(item.label)}
                   </span>
                   <ChevronIcon />
                 </button>
                 <div className="nav-subwrap" id={`drawer-${item.key}-sub`}>
                   <div className="nav-sublist">
+                    <a
+                      href={formatHashRoute(item.id, null)}
+                      className={isActive && !route.sub ? "sub-active" : ""}
+                      onClick={(e) => go(e, item.id, null)}
+                    >
+                      All {decodeLabel(item.label)}
+                    </a>
                     {item.children.map((sub) => (
                       <a
                         key={sub.id}
-                        href={`#${sub.id}`}
-                        className={activeSub === sub.id ? "sub-active" : ""}
-                        onClick={() => setDrawerOpen(false)}
+                        href={formatHashRoute(item.id, sub.id)}
+                        className={route.sub === sub.id ? "sub-active" : ""}
+                        onClick={(e) => go(e, item.id, sub.id)}
                       >
-                        {sub.label}
+                        {decodeLabel(sub.label)}
                       </a>
                     ))}
                   </div>

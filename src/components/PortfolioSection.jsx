@@ -1,21 +1,53 @@
 import React from "react";
+import { decodeLabel } from "../pageRouter.js";
 
-export default function PortfolioSection({ id, html, onOpenLightbox }) {
+export default function PortfolioSection({
+  id,
+  html,
+  breadcrumb,
+  onNavigate,
+  onOpenLightbox
+}) {
   function handleClick(e) {
     const trigger = e.target.closest?.(".lightbox-trigger");
-    if (!trigger) return;
-    e.preventDefault();
-    const src = trigger.getAttribute("data-src");
-    const title = trigger.getAttribute("data-title") || "Preview";
-    if (src) onOpenLightbox({ src, title });
+    if (trigger) {
+      e.preventDefault();
+      const src = trigger.getAttribute("data-src");
+      const title = trigger.getAttribute("data-title") || "Preview";
+      if (src) onOpenLightbox({ src, title });
+      return;
+    }
+
+    const link = e.target.closest?.("a[href^='#']");
+    if (link) {
+      const targetId = link.getAttribute("href").slice(1);
+      if (targetId && targetId !== "main") {
+        e.preventDefault();
+        onNavigate(targetId);
+      }
+    }
   }
 
   return (
     <section
       id={id}
-      className="section reveal"
+      className="section page-single"
       onClick={handleClick}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    >
+      {breadcrumb && (
+        <nav className="page-breadcrumb" aria-label="Breadcrumb">
+          <button
+            type="button"
+            className="breadcrumb-link"
+            onClick={() => onNavigate(breadcrumb.parentId)}
+          >
+            {decodeLabel(breadcrumb.parentLabel)}
+          </button>
+          <span className="breadcrumb-sep" aria-hidden="true">/</span>
+          <span className="breadcrumb-current">{decodeLabel(breadcrumb.currentLabel)}</span>
+        </nav>
+      )}
+      <div dangerouslySetInnerHTML={{ __html: html }} />
+    </section>
   );
 }
