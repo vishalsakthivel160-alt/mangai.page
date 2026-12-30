@@ -3,6 +3,7 @@ import fallbackData from "./portfolioData.json";
 import {
   buildRouteLookup,
   extractSubPages,
+  findChildMeta,
   formatHashRoute,
   parseHashRoute
 } from "./pageRouter.js";
@@ -122,7 +123,7 @@ export default function App() {
   } else if (groupMap[route.section]) {
     const group = groupMap[route.section];
     if (route.sub && group.subPages[route.sub]) {
-      const childMeta = group.children.find((c) => c.id === route.sub);
+      const childMeta = findChildMeta(group.children, route.sub);
       pageContent = (
         <PortfolioSection
           id={route.sub}
@@ -130,6 +131,8 @@ export default function App() {
           breadcrumb={{
             parentId: group.id,
             parentLabel: group.label,
+            midId: childMeta?.parent?.id || null,
+            midLabel: childMeta?.parent?.label || null,
             currentLabel: childMeta ? childMeta.label : route.sub
           }}
           onNavigate={navigate}
@@ -137,7 +140,13 @@ export default function App() {
         />
       );
     } else {
-      pageContent = <GroupIndexPage group={group} onNavigate={navigate} />;
+      pageContent = (
+        <GroupIndexPage
+          group={group}
+          overviewHtml={group.subPages.__overview || ""}
+          onNavigate={navigate}
+        />
+      );
     }
   } else {
     pageContent = (

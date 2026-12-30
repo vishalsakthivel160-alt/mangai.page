@@ -136,14 +136,29 @@ export default function MobileHeader({
                       All {decodeLabel(item.label)}
                     </a>
                     {item.children.map((sub) => (
-                      <a
-                        key={sub.id}
-                        href={formatHashRoute(item.id, sub.id)}
-                        className={route.sub === sub.id ? "sub-active" : ""}
-                        onClick={(e) => go(e, item.id, sub.id)}
-                      >
-                        {decodeLabel(sub.label)}
-                      </a>
+                      <React.Fragment key={sub.id}>
+                        <a
+                          href={formatHashRoute(item.id, sub.id)}
+                          className={`${sub.children ? "nav-sub-parent " : ""}${route.sub === sub.id ? "sub-active" : ""}`.trim()}
+                          onClick={(e) => go(e, item.id, sub.id)}
+                        >
+                          {decodeLabel(sub.label)}
+                        </a>
+                        {sub.children && sub.children.length > 0 && (
+                          <div className="nav-sublist-nested">
+                            {sub.children.map((nested) => (
+                              <a
+                                key={nested.id}
+                                href={formatHashRoute(item.id, nested.id)}
+                                className={route.sub === nested.id ? "sub-active" : ""}
+                                onClick={(e) => go(e, item.id, nested.id)}
+                              >
+                                {decodeLabel(nested.label)}
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </React.Fragment>
                     ))}
                   </div>
                 </div>

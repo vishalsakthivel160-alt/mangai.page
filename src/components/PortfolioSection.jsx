@@ -43,6 +43,18 @@ export default function PortfolioSection({
           >
             {decodeLabel(breadcrumb.parentLabel)}
           </button>
+          {breadcrumb.midId && (
+            <>
+              <span className="breadcrumb-sep" aria-hidden="true">/</span>
+              <button
+                type="button"
+                className="breadcrumb-link"
+                onClick={() => onNavigate(breadcrumb.parentId, breadcrumb.midId)}
+              >
+                {decodeLabel(breadcrumb.midLabel)}
+              </button>
+            </>
+          )}
           <span className="breadcrumb-sep" aria-hidden="true">/</span>
           <span className="breadcrumb-current">{decodeLabel(breadcrumb.currentLabel)}</span>
         </nav>

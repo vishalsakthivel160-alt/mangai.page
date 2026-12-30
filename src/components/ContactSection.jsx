@@ -53,7 +53,7 @@ export default function ContactSection() {
 
   return (
     <section id="contact" className="section reveal">
-      <span className="section-eyebrow">07 &mdash; Get in Touch</span>
+      <span className="section-eyebrow">09 &mdash; Get in Touch</span>
       <h2 className="section-title">Contact Information</h2>
       <p className="body-prose">
         Use the contact form below to send an inquiry — submissions are validated and saved by the Node.js Express backend (<code>POST /api/contact</code>).

@@ -27,19 +27,44 @@ export default function TopNav({
   onNavigate
 }) {
   const navRef = useRef(null);
+  const closeTimerRef = useRef(null);
+
+  function clearCloseTimer() {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }
+
+  function handleGroupEnter(key) {
+    clearCloseTimer();
+    setOpenDropdown(key);
+  }
+
+  function handleGroupLeave() {
+    clearCloseTimer();
+    closeTimerRef.current = setTimeout(() => {
+      setOpenDropdown(null);
+    }, 150);
+  }
 
   useEffect(() => {
     function handleOutside(e) {
       if (navRef.current && !navRef.current.contains(e.target)) {
+        clearCloseTimer();
         setOpenDropdown(null);
       }
     }
     function handleEsc(e) {
-      if (e.key === "Escape") setOpenDropdown(null);
+      if (e.key === "Escape") {
+        clearCloseTimer();
+        setOpenDropdown(null);
+      }
     }
     document.addEventListener("mousedown", handleOutside);
     document.addEventListener("keydown", handleEsc);
     return () => {
+      clearCloseTimer();
       document.removeEventListener("mousedown", handleOutside);
       document.removeEventListener("keydown", handleEsc);
     };
@@ -47,6 +72,7 @@ export default function TopNav({
 
   function go(e, section, sub = null) {
     e.preventDefault();
+    clearCloseTimer();
     setOpenDropdown(null);
     onNavigate(section, sub);
   }
@@ -73,6 +99,10 @@ export default function TopNav({
                   key={item.id}
                   href={formatHashRoute(item.id, null)}
                   className={`top-nav-link${route.section === item.id ? " active" : ""}`}
+                  onMouseEnter={() => {
+                    clearCloseTimer();
+                    setOpenDropdown(null);
+                  }}
                   onClick={(e) => go(e, item.id, null)}
                 >
                   {decodeLabel(item.label)}
@@ -83,13 +113,21 @@ export default function TopNav({
             const isOpen = openDropdown === item.key;
             const isActive = route.section === item.id;
             return (
-              <div key={item.key} className={`top-nav-group${isOpen ? " open" : ""}`}>
+              <div
+                key={item.key}
+                className={`top-nav-group${isOpen ? " open" : ""}`}
+                onMouseEnter={() => handleGroupEnter(item.key)}
+                onMouseLeave={handleGroupLeave}
+              >
                 <button
                   type="button"
                   className={`top-nav-toggle${isActive ? " active" : ""}`}
                   aria-expanded={isOpen ? "true" : "false"}
                   aria-controls={`top-${item.key}-menu`}
-                  onClick={() => setOpenDropdown(isOpen ? null : item.key)}
+                  onClick={() => {
+                    clearCloseTimer();
+                    setOpenDropdown(isOpen ? null : item.key);
+                  }}
                 >
                   <span>{decodeLabel(item.label)}</span>
                   <ChevronDown />
@@ -107,14 +145,29 @@ export default function TopNav({
                     All {decodeLabel(item.label)}
                   </a>
                   {item.children.map((sub) => (
-                    <a
-                      key={sub.id}
-                      href={formatHashRoute(item.id, sub.id)}
-                      className={route.sub === sub.id ? "sub-active" : ""}
-                      onClick={(e) => go(e, item.id, sub.id)}
-                    >
-                      {decodeLabel(sub.label)}
-                    </a>
+                    <React.Fragment key={sub.id}>
+                      <a
+                        href={formatHashRoute(item.id, sub.id)}
+                        className={`${sub.children ? "top-dropdown-parent " : ""}${route.sub === sub.id ? "sub-active" : ""}`.trim()}
+                        onClick={(e) => go(e, item.id, sub.id)}
+                      >
+                        {decodeLabel(sub.label)}
+                      </a>
+                      {sub.children && sub.children.length > 0 && (
+                        <div className="top-dropdown-nested" role="group" aria-label={decodeLabel(sub.label)}>
+                          {sub.children.map((nested) => (
+                            <a
+                              key={nested.id}
+                              href={formatHashRoute(item.id, nested.id)}
+                              className={`top-dropdown-sub${route.sub === nested.id ? " sub-active" : ""}`}
+                              onClick={(e) => go(e, item.id, nested.id)}
+                            >
+                              {decodeLabel(nested.label)}
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </React.Fragment>
                   ))}
                 </div>
               </div>
